@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="weather-container">
+    <h2>Weather App</h2>
+
+    <div class="search">
+      <input type="text" placeholder="Enter city name" spellcheck="false">
+      <button>Search</button>
+    </div>
+
+    <div class="error" style="display:none;">
+      <p>Invalid city name</p>
+    </div>
+
+    <div class="weather" style="display:none;">
+      <img src="rain baground.png" class="weather-icon" width="150" height="150">
+      <h1 class="temp">--°C</h1>
+      <h2 class="city">City</h2>
+      <div class="details">
+        <p>Humidity: <span class="humidity-value">--%</span></p>
+        <p>Wind: <span class="wind-value">-- km/h</span></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apikey = "YOUR_API_KEY_HERE"; // <— put your valid key here
+    const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+    const searchBox = document.querySelector(".search input");
+    const searchBtn = document.querySelector(".search button");
+    const weatherEl = document.querySelector(".weather");
+    const errorEl = document.querySelector(".error");
+    const weatherIcon = document.querySelector(".weather-icon");
+
+    async function checkWeather(city) {
+      try {
+        const response = await fetch(`${apiurl}${city}&appid=${apikey}`);
+        if (!response.ok) throw new Error("City not found");
+        const data = await response.json();
+
+        document.querySelector(".city").textContent = data.name;
+        document.querySelector(".temp").textContent = Math.round(data.main.temp) + "°C";
+        document.querySelector(".humidity-value").textContent = data.main.humidity + "%";
+        document.querySelector(".wind-value").textContent = data.wind.speed + " km/h";
+
+        const main = data.weather[0].main;
+        if (main === "Clouds")      weatherIcon.src = "images/clouds.png";
+        else if (main === "Rain")   weatherIcon.src = "images/rain.png";
+        else if (main === "Snow")   weatherIcon.src = "images/snow.png";
+        else if (main === "Mist")   weatherIcon.src = "images/mist.png";
+        else                        weatherIcon.src = "images/clear.png";
+
+        weatherEl.style.display = "block";
+        errorEl.style.display = "none";
+      } catch (err) {
+        errorEl.style.display = "block";
+        weatherEl.style.display = "none";
+        console.error(err);
+      }
+    }
+
+    searchBtn.addEventListener("click", () => {
+      const city = searchBox.value.trim();
+      if (city) checkWeather(city);
+    });
+
+    // load a default city on start
+    checkWeather("London");
+  </script>
+</body>
+</html>
